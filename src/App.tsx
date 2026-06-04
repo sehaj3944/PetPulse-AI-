@@ -16,6 +16,7 @@ import Jingle from "./components/Jingle";
 import Testimonials from "./components/Testimonials";
 import CTABanner from "./components/CTABanner";
 import Footer from "./components/Footer";
+import ChatBot from "./components/ChatBot";
 
 // Global Cinematic Enhancements
 import ScrollProgress from "./components/ScrollProgress";
@@ -138,6 +139,7 @@ export default function App() {
 
       {/* Shared Footer */}
       <Footer />
+      <ChatBot />
 
       {/* Central Global Reservation Modal Overlay */}
       <AnimatePresence>
