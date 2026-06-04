@@ -16,7 +16,9 @@ import Jingle from "./components/Jingle";
 import Testimonials from "./components/Testimonials";
 import CTABanner from "./components/CTABanner";
 import Footer from "./components/Footer";
-import ChatBot from "./components/chatbot";
+
+// 1. ADDED CHATBOT IMPORT HERE
+import ChatBot from "./components/ChatBot";
 
 // Global Cinematic Enhancements
 import ScrollProgress from "./components/ScrollProgress";
@@ -139,6 +141,8 @@ export default function App() {
 
       {/* Shared Footer */}
       <Footer />
+
+      {/* 2. MOUNTED THE FLOATING CHATBOT COMPONENT HERE */}
       <ChatBot />
 
       {/* Central Global Reservation Modal Overlay */}
