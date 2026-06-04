@@ -1,10 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { GoogleGenAI } from "@google/genai";
 import { MessageSquare, X, Send, Sparkles, Loader2 } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
 
-// Initialize the Google Gen AI SDK
-// In production/Vercel, ensure VITE_GEMINI_API_KEY is configured in your Environment Variables
 const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
 const ai = new GoogleGenAI({ apiKey });
 
@@ -27,7 +24,6 @@ export default function ChatBot() {
   const [isLoading, setIsLoading] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to the bottom of the chat window on new entries
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isLoading]);
@@ -47,13 +43,11 @@ export default function ChatBot() {
     setIsLoading(true);
 
     try {
-      // System instructions framing the context safely for pets
       const systemInstruction = 
         "You are PetPulse AI Assistant, an advanced behavioral and wellness telemetry companion chatbot for pet owners. " +
         "Help owners understand their dog or cat's emotions, anxiety levels, health trends, and vocal analysis. " +
         "Keep answers concise, insightful, empathetic, and professional. State that you complement, not replace, real veterinary care.";
 
-      // Use the gemini-2.5-flash model for fast chat response cycles
       const response = await ai.models.generateContent({
         model: "gemini-2.5-flash",
         contents: [...messages, userMessage].map((m) => ({
@@ -84,100 +78,91 @@ export default function ChatBot() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 font-sans">
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 50, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 50, scale: 0.9 }}
-            className="w-[90vw] sm:w-[400px] h-[500px] bg-[#0E0E15] border border-white/10 rounded-3xl overflow-hidden shadow-2xl flex flex-col mb-4"
+    <div className="fixed bottom-6 right-6 z-[9999] font-sans text-white pointer-events-auto">
+      {isOpen && (
+        <div className="w-[90vw] sm:w-[400px] h-[500px] bg-[#0E0E15] border border-white/10 rounded-3xl overflow-hidden shadow-2xl flex flex-col mb-4 transition-all duration-300 transform translate-y-0 scale-100">
+          {/* Chat Window Header */}
+          <div 
+            className="p-4 flex items-center justify-between border-b border-white/5 text-white"
+            style={{ background: "linear-gradient(to bottom right, var(--theme-color-subtle), rgba(0,0,0,0.4))" }}
           >
-            {/* Chat Window Header */}
-            <div 
-              className="p-4 flex items-center justify-between border-b border-white/5 text-white transition-colors duration-1000"
-              style={{ background: "linear-gradient(to bottom right, var(--theme-color-subtle), rgba(0,0,0,0.4))" }}
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 rounded-lg bg-white/5 text-white">
+                <Sparkles className="w-4 h-4" style={{ color: "var(--theme-color)" }} />
+              </div>
+              <div>
+                <h4 className="text-xs font-bold">PetPulse AI Assistant</h4>
+                <span className="text-[9px] text-gray-400 font-mono flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> TELEMETRY ANALYST
+                </span>
+              </div>
+            </div>
+            <button
+              onClick={() => setIsOpen(false)}
+              className="text-gray-400 hover:text-white transition-all bg-white/5 hover:bg-white/10 p-1.5 rounded-full cursor-pointer"
             >
-              <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-white/5 text-white">
-                  <Sparkles className="w-4 h-4 transition-colors duration-1000" style={{ color: "var(--theme-color)" }} />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold font-space-grotesk">PetPulse AI Assistant</h4>
-                  <span className="text-[9px] text-gray-400 font-mono flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> TELEMETRY ANALYST
-                  </span>
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Message Area */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-black/20">
+            {messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+              >
+                <div
+                  className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed ${
+                    msg.role === "user"
+                      ? "bg-white/10 text-white border border-white/10"
+                      : "bg-[#14141F] text-gray-300 border border-white/5"
+                  }`}
+                  style={msg.role === "user" ? { borderColor: "var(--theme-glow-vibrant)" } : {}}
+                >
+                  {msg.text}
                 </div>
               </div>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="text-gray-400 hover:text-white transition-all bg-white/5 hover:bg-white/10 p-1.5 rounded-full"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Message Area */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar bg-black/20">
-              {messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
-                >
-                  <div
-                    className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed ${
-                      msg.role === "user"
-                        ? "bg-white/10 text-white border border-white/10"
-                        : "bg-[#14141F] text-gray-300 border border-white/5"
-                    }`}
-                    style={msg.role === "user" ? { borderColor: "var(--theme-glow-vibrant)" } : {}}
-                  >
-                    {msg.text}
-                  </div>
+            ))}
+            {isLoading && (
+              <div className="flex justify-start">
+                <div className="bg-[#14141F] border border-white/5 rounded-2xl px-4 py-2.5 text-xs text-gray-400 flex items-center gap-2">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" style={{ color: "var(--theme-color)" }} />
+                  Analyzing behavior telemetry...
                 </div>
-              ))}
-              {isLoading && (
-                <div className="flex justify-start">
-                  <div className="bg-[#14141F] border border-white/5 rounded-2xl px-4 py-2.5 text-xs text-gray-400 flex items-center gap-2">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin transition-colors duration-1000" style={{ color: "var(--theme-color)" }} />
-                    Analyzing behavior telemetry...
-                  </div>
-                </div>
-              )}
-              <div ref={chatEndRef} />
-            </div>
+              </div>
+            )}
+            <div ref={chatEndRef} />
+          </div>
 
-            {/* Input Form */}
-            <form onSubmit={handleSendMessage} className="p-3 border-t border-white/5 bg-[#0A0A0F] flex gap-2">
-              <input
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about vitals, anxiety or triggers..."
-                className="flex-1 h-10 bg-white/5 border border-white/10 rounded-xl px-4 text-xs text-white focus:outline-none focus:border-[var(--theme-color)] focus:ring-1 focus:ring-[var(--theme-color)]/20 transition-all"
-              />
-              <button
-                type="submit"
-                disabled={!input.trim() || isLoading}
-                className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 hover:opacity-90 active:scale-95 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
-                style={{
-                  backgroundColor: "var(--theme-color)",
-                  color: "var(--theme-text-color)",
-                }}
-              >
-                <Send className="w-4 h-4" />
-              </button>
-            </form>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          {/* Input Form */}
+          <form onSubmit={handleSendMessage} className="p-3 border-t border-white/5 bg-[#0A0A0F] flex gap-2">
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask about vitals, anxiety or triggers..."
+              className="flex-1 h-10 bg-white/5 border border-white/10 rounded-xl px-4 text-xs text-white focus:outline-none focus:border-[var(--theme-color)] transition-all"
+            />
+            <button
+              type="submit"
+              disabled={!input.trim() || isLoading}
+              className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 hover:opacity-90 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+              style={{
+                backgroundColor: "var(--theme-color)",
+                color: "var(--theme-text-color)",
+              }}
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          </form>
+        </div>
+      )}
 
       {/* Floating Action Toggle Button */}
-      <motion.button
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
+      <button
         onClick={() => setIsOpen(!isOpen)}
-        className="h-12 px-5 rounded-full font-bold text-xs tracking-wide shadow-xl flex items-center gap-2 border cursor-pointer"
+        className="h-12 px-5 rounded-full font-bold text-xs tracking-wide shadow-xl flex items-center gap-2 border cursor-pointer hover:scale-105 active:scale-95 transition-all duration-200"
         style={{
           backgroundColor: "var(--theme-color)",
           color: "var(--theme-text-color)",
@@ -187,7 +172,7 @@ export default function ChatBot() {
       >
         <MessageSquare className="w-4 h-4" />
         <span>Ask PetPulse AI</span>
-      </motion.button>
+      </button>
     </div>
   );
 }
