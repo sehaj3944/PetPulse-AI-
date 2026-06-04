@@ -16,7 +16,7 @@ import Jingle from "./components/Jingle";
 import Testimonials from "./components/Testimonials";
 import CTABanner from "./components/CTABanner";
 import Footer from "./components/Footer";
-import ChatBot from "./components/ChatBot";
+import ChatBot from "./components/chatbot";
 
 // Global Cinematic Enhancements
 import ScrollProgress from "./components/ScrollProgress";
